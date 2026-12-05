@@ -245,6 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const mainDrawingTools = createDrawingTools({
         getTileWidth: mainGrid.getTileWidth,
         getTileHeight: mainGrid.getTileHeight,
+        getShapeWrap: toolState.getShapeWrap,
         isCellActive: mainGrid.isCellActive,
         setCellActive: mainGrid.setCellActive,
     });
@@ -278,6 +279,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const scrapDrawingTools = createDrawingTools({
         getTileWidth: scrapGrid.getTileWidth,
         getTileHeight: scrapGrid.getTileHeight,
+        getShapeWrap: toolState.getShapeWrap,
         isCellActive: scrapGrid.isCellActive,
         setCellActive: scrapGrid.setCellActive,
     });
