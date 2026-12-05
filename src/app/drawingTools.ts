@@ -87,6 +87,8 @@ export type DrawingTools = {
 type DrawingOptions = {
   getTileWidth: () => number;
   getTileHeight: () => number;
+  /** Shapes continue across the canvas seams when this is enabled. */
+  getShapeWrap: () => boolean;
   isCellActive: (x: number, y: number) => boolean;
   setCellActive: (x: number, y: number, active: boolean) => void;
 };
@@ -97,7 +99,7 @@ function isInSelection(x: number, y: number, selection: Set<string> | undefined)
 }
 
 export function createDrawingTools(options: DrawingOptions): DrawingTools {
-  const { getTileWidth, getTileHeight, isCellActive, setCellActive } = options;
+  const { getTileWidth, getTileHeight, getShapeWrap, isCellActive, setCellActive } = options;
 
   // Allow intercepting setIfAllowed for previews
   let currentSetCellActive = setCellActive;
@@ -355,10 +357,11 @@ export function createDrawingTools(options: DrawingOptions): DrawingTools {
     ratio: ShapeRatio,
     selection?: Set<string>
   ) {
-    // Every cell a shape touches is wrapped at the canvas seams, so the shape
-    // (and its preview) continues on the opposite side instead of being cut off.
+    // When wrapping is enabled, every cell a shape touches is wrapped at the
+    // canvas seams so the shape (and its preview) continues on the opposite
+    // side. When it is off, shapes are simply clipped at the edges.
     const previousWrap = wrapShapeEdits;
-    wrapShapeEdits = true;
+    wrapShapeEdits = getShapeWrap();
     try {
       drawShapeUnwrapped(type, cx, cy, size, ratio, selection);
     } finally {
@@ -381,9 +384,12 @@ export function createDrawingTools(options: DrawingOptions): DrawingTools {
     }
 
     if (type === "circle") {
-      // Unlimited bounds keep the part of the outline that falls outside the
-      // canvas so setIfAllowed can wrap it onto the opposite edge.
-      getCircleCellsBySize({ x: cx, y: cy }, size, Infinity, Infinity)
+      // When wrapping, unlimited bounds keep the part of the outline that falls
+      // outside the canvas (including negative coordinates) so setIfAllowed can
+      // wrap it onto the opposite edge. With wrapping off, clip to the canvas.
+      const width = wrapShapeEdits ? Infinity : getTileWidth();
+      const height = wrapShapeEdits ? Infinity : getTileHeight();
+      getCircleCellsBySize({ x: cx, y: cy }, size, width, height)
         .forEach((p) => setIfAllowed(p.x, p.y, true, selection));
       return;
     }

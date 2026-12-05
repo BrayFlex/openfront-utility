@@ -2,6 +2,11 @@
 
 *Note: some changes may be undocumented prior to September 2026 because I didn't keep track ¯\_(ツ)_/¯*
 
+## December 1st, 2026 — Shape Wrapping Toggle
+- **Shape wrapping is now optional and off by default**: shapes are clipped at the canvas edges instead of always continuing on the opposite side.
+- Turn on the new **Wrap** toggle in the Shape options strip to make any shape tile across the canvas seams.
+- Fixed **circle wrapping in the top and left corners** — circles previously only wrapped correctly toward the bottom-right, while their top and left overflow was clipped.
+
 ## November 13th, 2026 — Wrapping Shapes & Better Paste
 - **Shape** and **Paste** now **wrap around the canvas edges**: a shape or pasted pattern that crosses a seam continues on the opposite side, and its preview shows both halves.
 - Fixed **paste mode still pasting after switching tools** — choosing the pencil, shape (or any other tool) before clicking now uses that tool instead of pasting the clipboard.

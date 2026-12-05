@@ -92,6 +92,25 @@ export function setupToolOptions({ container, toolState }: ToolOptionsConfig) {
   const heightInput = createRatioInput("height", "H×");
   shapePanel.appendChild(ratioGroup);
 
+  // Shapes are clipped at the canvas edges by default. Wrapping lets a shape
+  // that crosses a seam continue on the opposite side.
+  const wrapGroup = document.createElement("div");
+  wrapGroup.className = "tool-options-toggle";
+  wrapGroup.setAttribute("role", "group");
+  wrapGroup.setAttribute("aria-label", "Shape wrapping");
+
+  const wrapButton = document.createElement("button");
+  wrapButton.type = "button";
+  wrapButton.className = "tool-options-toggle-btn tool-options-wrap-btn";
+  wrapButton.textContent = "Wrap";
+  wrapButton.title = "Wrap shapes across the canvas edges";
+  wrapButton.setAttribute("aria-pressed", "false");
+  wrapButton.addEventListener("click", () =>
+    toolState.setShapeWrap(!toolState.getShapeWrap())
+  );
+  wrapGroup.appendChild(wrapButton);
+  shapePanel.appendChild(wrapGroup);
+
   container.appendChild(shapePanel);
 
   // ── Fill panel ───────────────────────────────────────────────────────────
@@ -345,6 +364,12 @@ export function setupToolOptions({ container, toolState }: ToolOptionsConfig) {
     if (document.activeElement !== heightInput) heightInput.value = formatRatio(ratio.height);
   };
 
+  const syncShapeWrap = () => {
+    const active = toolState.getShapeWrap();
+    wrapButton.classList.toggle("selected", active);
+    wrapButton.setAttribute("aria-pressed", String(active));
+  };
+
   const syncFillStyle = () => {
     const current = toolState.getFillStyle();
     swatchButtons.forEach((button, id) => {
@@ -425,6 +450,7 @@ export function setupToolOptions({ container, toolState }: ToolOptionsConfig) {
     if (isShape) {
       syncType();
       syncRatioInputs();
+      syncShapeWrap();
     }
     if (isFill) syncFillStyle();
     if (isPencil) syncPencilTip();
@@ -435,6 +461,7 @@ export function setupToolOptions({ container, toolState }: ToolOptionsConfig) {
 
   syncType();
   syncRatioInputs();
+  syncShapeWrap();
   syncFillStyle();
   syncPencilTip();
   syncLineMode();
@@ -444,6 +471,7 @@ export function setupToolOptions({ container, toolState }: ToolOptionsConfig) {
 
   toolState.subscribeToToolChanges(updateVisibility);
   toolState.subscribeToShapeChanges(syncType);
+  toolState.subscribeToShapeChanges(syncShapeWrap);
   toolState.subscribeToFillChanges(syncFillStyle);
   toolState.subscribeToPencilChanges(syncPencilTip);
   toolState.subscribeToLineChanges(syncLineMode);
