@@ -90,6 +90,9 @@ export type ToolState = {
   getShapeSize: () => number;
   getShapeType: () => ShapeType;
   setShapeType: (type: ShapeType) => void;
+  /** Whether shapes continue across the canvas edges. Default false. */
+  getShapeWrap: () => boolean;
+  setShapeWrap: (wrap: boolean) => void;
   getShapeRatio: () => ShapeRatio;
   setShapeRatio: (ratio: Partial<ShapeRatio>) => void;
   /** Pattern used by the Fill tool. */
@@ -133,6 +136,7 @@ export function createToolState(options: ToolStateOptions): ToolState {
   let previousTool: ToolKind = "pencil";
   let lastNonSelectTool: ToolKind = "pencil";
   let shapeType: ShapeType = "circle";
+  let shapeWrap = false;
   let shapeRatio: ShapeRatio = { ...DEFAULT_SHAPE_RATIO };
   let fillStyle: FillStyleId = DEFAULT_FILL_STYLE;
   let pencilTip: PencilTip = "sharp";
@@ -391,6 +395,12 @@ export function createToolState(options: ToolStateOptions): ToolState {
       // range (and the current value, if it is now out of bounds) must follow
       // the newly selected shape.
       if (currentTool === "shape") updateSizeSlider("shape", true);
+      shapeListeners.forEach((listener) => listener());
+    },
+    getShapeWrap: () => shapeWrap,
+    setShapeWrap: (wrap) => {
+      if (shapeWrap === wrap) return;
+      shapeWrap = wrap;
       shapeListeners.forEach((listener) => listener());
     },
     getShapeRatio: () => ({ ...shapeRatio }),
