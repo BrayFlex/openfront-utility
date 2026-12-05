@@ -25,6 +25,7 @@ export function createToolState(options) {
     let previousTool = "pencil";
     let lastNonSelectTool = "pencil";
     let shapeType = "circle";
+    let shapeWrap = false;
     let shapeRatio = Object.assign({}, DEFAULT_SHAPE_RATIO);
     let fillStyle = DEFAULT_FILL_STYLE;
     let pencilTip = "sharp";
@@ -277,6 +278,13 @@ export function createToolState(options) {
             // the newly selected shape.
             if (currentTool === "shape")
                 updateSizeSlider("shape", true);
+            shapeListeners.forEach((listener) => listener());
+        },
+        getShapeWrap: () => shapeWrap,
+        setShapeWrap: (wrap) => {
+            if (shapeWrap === wrap)
+                return;
+            shapeWrap = wrap;
             shapeListeners.forEach((listener) => listener());
         },
         getShapeRatio: () => (Object.assign({}, shapeRatio)),

@@ -65,6 +65,21 @@ export function setupToolOptions({ container, toolState }) {
     const widthInput = createRatioInput("width", "W×");
     const heightInput = createRatioInput("height", "H×");
     shapePanel.appendChild(ratioGroup);
+    // Shapes are clipped at the canvas edges by default. Wrapping lets a shape
+    // that crosses a seam continue on the opposite side.
+    const wrapGroup = document.createElement("div");
+    wrapGroup.className = "tool-options-toggle";
+    wrapGroup.setAttribute("role", "group");
+    wrapGroup.setAttribute("aria-label", "Shape wrapping");
+    const wrapButton = document.createElement("button");
+    wrapButton.type = "button";
+    wrapButton.className = "tool-options-toggle-btn tool-options-wrap-btn";
+    wrapButton.textContent = "Wrap";
+    wrapButton.title = "Wrap shapes across the canvas edges";
+    wrapButton.setAttribute("aria-pressed", "false");
+    wrapButton.addEventListener("click", () => toolState.setShapeWrap(!toolState.getShapeWrap()));
+    wrapGroup.appendChild(wrapButton);
+    shapePanel.appendChild(wrapGroup);
     container.appendChild(shapePanel);
     // ── Fill panel ───────────────────────────────────────────────────────────
     // Swatches are pure pixel previews: the styles are easier to recognise than
@@ -271,6 +286,11 @@ export function setupToolOptions({ container, toolState }) {
         if (document.activeElement !== heightInput)
             heightInput.value = formatRatio(ratio.height);
     };
+    const syncShapeWrap = () => {
+        const active = toolState.getShapeWrap();
+        wrapButton.classList.toggle("selected", active);
+        wrapButton.setAttribute("aria-pressed", String(active));
+    };
     const syncFillStyle = () => {
         const current = toolState.getFillStyle();
         swatchButtons.forEach((button, id) => {
@@ -342,6 +362,7 @@ export function setupToolOptions({ container, toolState }) {
         if (isShape) {
             syncType();
             syncRatioInputs();
+            syncShapeWrap();
         }
         if (isFill)
             syncFillStyle();
@@ -356,6 +377,7 @@ export function setupToolOptions({ container, toolState }) {
     };
     syncType();
     syncRatioInputs();
+    syncShapeWrap();
     syncFillStyle();
     syncPencilTip();
     syncLineMode();
@@ -364,6 +386,7 @@ export function setupToolOptions({ container, toolState }) {
     updateVisibility(toolState.getCurrentTool());
     toolState.subscribeToToolChanges(updateVisibility);
     toolState.subscribeToShapeChanges(syncType);
+    toolState.subscribeToShapeChanges(syncShapeWrap);
     toolState.subscribeToFillChanges(syncFillStyle);
     toolState.subscribeToPencilChanges(syncPencilTip);
     toolState.subscribeToLineChanges(syncLineMode);

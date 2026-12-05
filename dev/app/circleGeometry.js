@@ -1,5 +1,12 @@
+/** A non-finite bound means "unbounded": keep cells outside the canvas so the
+ *  caller can wrap them onto the opposite edge. Finite bounds clip as usual. */
+function isWithinBounds(value, size) {
+    if (!Number.isFinite(size))
+        return true;
+    return value >= 0 && value < size;
+}
 function addPoint(points, seen, width, height, x, y) {
-    if (x < 0 || x >= width || y < 0 || y >= height) {
+    if (!isWithinBounds(x, width) || !isWithinBounds(y, height)) {
         return;
     }
     const key = `${x},${y}`;
